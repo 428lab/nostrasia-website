@@ -206,6 +206,12 @@
       "2025": "nostrasia.com/2025"
     }
   },
+  "gallery": {
+    "label": "GALLERY",
+    "title": "Gallery",
+    "empty": "写真は準備中です。",
+    "back": "Nostrasia 2026 のトップへ →"
+  },
   "footer": {
     "privacy": "プライバシーポリシー",
     "copyright": "© Nostrasia 2026"

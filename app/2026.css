@@ -2147,6 +2147,30 @@ html.js:not(.no-hydrate) .n26 .step:last-child {
   display: block;
   color: var(--mute);
 }
+/* gallery（/2026/gallery） */
+.n26 .gallery .gallery-empty {
+  font: var(--t-body);
+  letter-spacing: var(--t-body-ls);
+}
+.n26 .gallery .gallery-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+.n26 .gallery .gallery-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--ink);
+}
+.n26 .gallery .gallery-grid small {
+  display: block;
+  margin-top: 4px;
+  font: var(--t-cap);
+  letter-spacing: var(--t-cap-ls);
+  color: var(--mute);
+}
 /* footer */
 .n26 footer {
   background: var(--ink);
