@@ -77,6 +77,10 @@ body:has(.n26.menu-open) {
   color: var(--ink);
   font: var(--t-body);
   letter-spacing: var(--t-body-ls);
+  /* 和文を語の途中で折らない。auto-phrase は Chrome / Edge のみで、ほかは従来どおり 1 文字単位 */
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: pretty;
 }
 html[lang='ja'] .n26 {
   --tx: var(--ja);
@@ -941,9 +945,6 @@ html.js:not(.no-hydrate) .n26 .stage.walk .scene .cactus:not(.mid) {
 }
 .n26 .picks a {
   justify-self: start;
-  font: var(--t-btn2);
-  letter-spacing: var(--t-btn-ls);
-  color: var(--pu);
 }
 .n26 .ov {
   display: grid;
@@ -981,7 +982,12 @@ html.js:not(.no-hydrate) .n26 .stage.walk .scene .cactus:not(.mid) {
   letter-spacing: var(--t-cap-ls);
   color: var(--mute);
 }
-.n26 .ov dd small a {
+/* → 付きの文字リンクはここで 1 つの見た目にそろえる */
+.n26 .picks a,
+.n26 .ov dd small a,
+.n26 .faq-link a {
+  font: var(--t-body);
+  letter-spacing: var(--t-body-ls);
   color: var(--pu);
 }
 /* how */
@@ -1122,90 +1128,219 @@ html.js:not(.no-hydrate) .n26 .step:last-child {
   padding: 1px 4px;
 }
 /* timetable */
-.n26 .tt-scroll {
-  overflow-x: auto;
-  border: 3px solid var(--ink);
-  background: var(--paper);
-  -webkit-overflow-scrolling: touch;
+/* 場所ごとの色。チップ・カードの帯で共通 */
+/* 全体（all）の枠も会場はメインなので、フロアマップの Main と同じ色にする */
+.n26 .p-all,
+.n26 .p-main {
+  --pc: var(--pu);
 }
-.n26 .gantt {
-  min-width: 640px;
-  padding: 14px 14px 18px;
+.n26 .p-lounge1 {
+  --pc: var(--te);
 }
-.n26 .axis,
-.n26 .row {
-  display: grid;
-  grid-template-columns: 96px 1fr;
+.n26 .p-lounge3 {
+  --pc: var(--or);
+}
+/* 表の上の日付と、開催までの日数・いまの時刻 */
+.n26 .tt-day {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 18px;
 }
-.n26 .axis .tk {
+.n26 .tt-day-t {
+  font: var(--t-h3);
+  margin: 0;
+}
+.n26 .tt-status {
+  display: inline-block;
+  font: var(--t-micro);
+  letter-spacing: var(--t-micro-ls);
+  background: var(--ink);
+  color: var(--ye);
+  padding: 5px 9px;
+}
+.n26 .tt-status.s-live {
+  background: var(--or);
+  color: #fff;
+}
+/*
+ * 縦の時間軸。1 つのグリッドで、列は 時刻 / 丸印 / 枠の列（--cols 本）、行は開始時刻ごと。
+ * 長い枠は終わりの時刻の行まで縦に伸ばす（行と列は TimeTable.tsx が style で指定する）。
+ * 縦線は ::before で 1 本引き、丸印をその上に重ねる（--tw は時刻の列幅、--dw は丸印の列幅）
+ */
+.n26 .tt-line {
+  --tw: 96px;
+  --dw: 28px;
+  --gap: 10px;
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  font: var(--t-eyebrow);
-  letter-spacing: var(--t-eyebrow-ls);
-  color: var(--mute);
+  grid-template-columns: var(--tw) var(--dw) var(--lanes);
+  column-gap: var(--gap);
+  row-gap: 14px;
+  align-items: start;
 }
-.n26 .axis .tk span {
-  border-left: 1px dashed rgba(22, 22, 22, 0.3);
-  padding: 0 0 8px 4px;
+.n26 .tt-line::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: calc(var(--tw) + var(--gap) + var(--dw) / 2 - 1.5px);
+  width: 3px;
+  background: var(--ink);
 }
-.n26 .row {
-  border-top: 2px solid var(--ink);
-  min-height: 58px;
+.n26 .tt-when {
+  grid-column: 1;
+  text-align: right;
 }
-.n26 .row b {
-  font: var(--t-eyebrow);
-  letter-spacing: var(--t-eyebrow-ls);
-}
-.n26 .row b small {
+.n26 .tt-start {
   display: block;
+  font: var(--t-num);
+  letter-spacing: var(--t-num-ls);
+  line-height: 28px;
+}
+/* 時刻ごとの丸印。始まった枠は塗り、進行中はオレンジ */
+.n26 .tt-dot {
+  grid-column: 2;
+  justify-self: center;
+  margin-top: 6px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  z-index: 1;
+}
+.n26 .tt-dot.past {
+  background: var(--ink);
+}
+.n26 .tt-dot.live {
+  background: var(--or);
+  box-shadow: 0 0 0 4px rgba(242, 84, 45, 0.25);
+}
+.n26 .tt-when.past,
+.n26 .tt-card.past {
+  opacity: 0.45;
+}
+.n26 .tt-card {
+  grid-row: var(--r);
+  grid-column: var(--c) / span var(--span);
+  align-self: stretch;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+  padding: 6px 12px 8px;
+  border: 2px solid var(--ink);
+  border-left: 6px solid var(--pc);
+  background: var(--paper);
+}
+/* 進行中の枠は、カードではなく時刻にだけ印をつける */
+.n26 .tt-when.live .tt-start,
+.n26 .tt-sep.live time {
+  background: var(--or);
+  color: #fff;
+  padding: 0 6px;
+}
+.n26 .tt-when.live .tt-start {
+  display: inline-block;
+}
+.n26 .tt-title {
+  display: block;
+  font: var(--t-h3);
+  letter-spacing: 0;
+  /* 題は語の途中で折らない。切れ目はデータの \u200b */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.n26 .tt-talk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 2px;
+  font: var(--t-cap);
+  letter-spacing: var(--t-cap-ls);
+}
+.n26 .tt-talk-by {
+  font-weight: 700;
+}
+.n26 .tt-talk-t {
+  min-width: 0;
+}
+.n26 .tt-note {
+  display: block;
+  margin-top: 2px;
   font: var(--t-cap);
   letter-spacing: var(--t-cap-ls);
   color: var(--mute);
 }
-.n26 .lane {
-  position: relative;
-  height: 58px;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 calc(12.5% - 1px),
-    rgba(22, 22, 22, 0.14) calc(12.5% - 1px) 12.5%
-  );
+.n26 .tt-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
 }
-.n26 .bar {
-  position: absolute;
-  top: 9px;
-  bottom: 9px;
-  left: calc(var(--a) * 12.5%);
-  width: calc(var(--l) * 12.5% - 4px);
-  border: 2px solid var(--ink);
-  padding: 4px 7px;
+.n26 .tt-meta:empty {
+  display: none;
+}
+/* 場所のチップ。左の色帯で場所を見分ける */
+.n26 .tt-place {
   font: var(--t-micro);
   letter-spacing: var(--t-micro-ls);
-  overflow: hidden;
-  transform-origin: left center;
-  transition: transform 0.8s cubic-bezier(0.6, 0, 0.2, 1)
-    calc(var(--d, 0) * 1ms);
+  border: 2px solid var(--ink);
+  border-left: 6px solid var(--pc);
+  padding: 3px 7px;
+  background: var(--paper);
 }
-.n26 .bar.T {
-  background: var(--pu);
+.n26 .tt-by {
+  font: var(--t-cap);
+  letter-spacing: var(--t-cap-ls);
+  color: var(--mute);
+}
+.n26 .tt-live {
+  font: var(--t-micro);
+  letter-spacing: var(--t-micro-ls);
+  background: var(--or);
   color: #fff;
+  padding: 4px 7px;
 }
-.n26 .bar.L {
+/* 当日の「いま」。縦線の上にひし形の印を置き、右へ横線を引く。伸ばした枠のカードはその上に重なる */
+.n26 .tt-now {
+  grid-row: var(--r);
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--tw) var(--dw) minmax(0, 1fr);
+  column-gap: var(--gap);
+  align-items: center;
+  color: var(--or);
+  font: var(--t-micro);
+  letter-spacing: var(--t-micro-ls);
+}
+.n26 .tt-now-l {
+  text-align: right;
+}
+.n26 .tt-now .tt-dot {
+  margin-top: 0;
+  border-color: var(--or);
+  background: var(--or);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.n26 .tt-now time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--en);
+}
+.n26 .tt-now time::after {
+  content: '';
+  flex: 1;
+  height: 3px;
   background: var(--or);
 }
-.n26 .bar.W {
-  background: var(--te);
-  color: #fff;
-}
-.n26 .bar.S {
-  background: var(--ye);
-}
-html.js:not(.no-hydrate) .n26 .bar {
-  transform: scaleX(0);
-}
-html.js:not(.no-hydrate) .n26 .gantt.in .bar {
-  transform: none;
+/* スマホだけで使う、時刻の境目の線 */
+.n26 .tt-sep {
+  display: none;
 }
 /* speakers */
 .n26 .sg {
@@ -1236,6 +1371,12 @@ html.js:not(.no-hydrate) .n26 .gantt.in .bar {
   letter-spacing: 0;
   display: block;
 }
+.n26 .sp-talk {
+  font: var(--t-cap);
+  letter-spacing: var(--t-cap-ls);
+  display: block;
+  margin-top: 4px;
+}
 .n26 .sp small {
   font: var(--t-cap);
   letter-spacing: var(--t-cap-ls);
@@ -1257,7 +1398,7 @@ html.js:not(.no-hydrate) .n26 .gantt.in .bar {
 .n26 .sp .lk a:hover {
   color: var(--or);
 }
-/* すりガラスの膜（Veil）。未定の内容をぼかして覆う。フロアマップ・タイムテーブル・登壇者で共通 */
+/* すりガラスの膜（Veil）。未定の内容をぼかして覆う。フロアマップ・登壇者で共通 */
 .n26 .veiled {
   position: relative;
   overflow: hidden;
@@ -1271,13 +1412,14 @@ html.js:not(.no-hydrate) .n26 .gantt.in .bar {
   pointer-events: none;
   user-select: none;
 }
-/* 中身の枠線は外側の .veiled が持つ。横スクロールもさせない */
-.n26 .veiled .tt-scroll {
-  border: 0;
-  overflow: hidden;
-}
 .n26 .veiled .sg {
   padding: 14px;
+}
+/* フロアマップ。タップで原寸を開く */
+.n26 .floor {
+  display: block;
+  border: 3px solid var(--ink);
+  background: var(--paper);
 }
 .n26 .floor-img {
   display: block;
@@ -1324,6 +1466,9 @@ html.js:not(.no-hydrate) .n26 .gantt.in .bar {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* アイコンがあるときは名前の上に積む */
+  flex-direction: column;
+  gap: 8px;
   padding: 8px;
   font: var(--t-btn2);
   letter-spacing: var(--t-btn-ls);
@@ -1333,14 +1478,45 @@ html.js:not(.no-hydrate) .n26 .gantt.in .bar {
   color: var(--ink);
   text-decoration: none;
 }
-.n26 a.slot:hover {
-  background: var(--ink);
-  color: #fff;
-}
 .n26 .slot img {
   max-width: 80%;
   max-height: 64px;
   object-fit: contain;
+}
+.n26 .slot img.slot-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  object-fit: cover;
+}
+/* 協賛してもらったもの。名前の下に小さく */
+.n26 .slot-for {
+  font: var(--t-cap);
+  letter-spacing: var(--t-cap-ls);
+}
+.n26 .slots > li {
+  display: flex;
+}
+.n26 .slots > li > .slot {
+  flex: 1;
+}
+/* ロゴのある枠は 2 列ぶん使って、ロゴを読める大きさで出す */
+.n26 .slots > li.has-logo {
+  grid-column: span 2;
+}
+.n26 .has-logo .slot img {
+  width: min(240px, 80%);
+  max-height: none;
+}
+/* 枠はリンクにせず、リンク先の URL を文字で出してそこだけ押せるようにする */
+.n26 .slot-url {
+  font: var(--t-cap);
+  letter-spacing: var(--t-cap-ls);
+  color: var(--pu);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 .n26 .btn2 {
   display: inline-block;
@@ -1356,6 +1532,564 @@ html.js:not(.no-hydrate) .n26 .gantt.in .bar {
 .n26 .btn2:hover {
   background: var(--ink);
   color: #fff;
+}
+/* flea market: 提灯の列と屋台。屋台の色は c0〜c3 で回す */
+.n26 .mkt .c0 {
+  --st: var(--or);
+}
+.n26 .mkt .c1 {
+  --st: var(--te);
+}
+.n26 .mkt .c2 {
+  --st: var(--pu);
+}
+.n26 .mkt .c3 {
+  --st: var(--ye);
+}
+.n26 .mkt {
+  padding-top: 112px;
+  overflow: hidden;
+}
+/* 電線に同じ長さで等間隔に吊るす */
+.n26 .lanterns {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-evenly;
+  border-top: 3px solid var(--ink);
+  pointer-events: none;
+}
+.n26 .ln {
+  position: relative;
+  width: 30px;
+  height: 62px;
+}
+.n26 .ln::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 18px;
+  margin-left: -1px;
+  border-left: 2px solid var(--ink);
+}
+.n26 .ln::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 30px;
+  height: 40px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  border-width: 6px 3px;
+  border-radius: 50% / 42%;
+  box-shadow: 0 0 18px var(--st);
+  background: repeating-linear-gradient(
+      0deg,
+      transparent 0 7px,
+      rgba(0, 0, 0, 0.18) 7px 9px
+    ),
+    var(--st);
+}
+@media (max-width: 640px) {
+  .n26 .ln:nth-child(n + 6) {
+    display: none;
+  }
+}
+.n26 .mk-facts {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.n26 .mk-facts li {
+  font: var(--t-micro);
+  letter-spacing: var(--t-micro-ls);
+  border: 2px solid var(--ink);
+  background: var(--ye);
+  padding: 7px 10px;
+}
+.n26 .mk-facts li + li {
+  background: var(--paper);
+}
+.n26 .stalls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 28px;
+}
+.n26 .stall {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* 縞の日よけ。幅に関係なく --n 本（色・白で --n/2 組）にして、下フチの半円を縞 1 本に 1 つ合わせる */
+.n26 .awn {
+  --n: 24;
+  position: relative;
+  z-index: 1;
+  height: 30px;
+  border: 3px solid var(--ink);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--st) 0 calc(100% / var(--n)),
+    #fff calc(100% / var(--n)) calc(200% / var(--n))
+  );
+}
+.n26 .awn::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 100%;
+  height: 14px;
+  margin-top: 3px;
+  background:
+    radial-gradient(ellipse 25% 100% at 25% 0, var(--st) 96%, transparent 100%)
+      0 0 / calc(200% / var(--n)) 100%,
+    radial-gradient(ellipse 25% 100% at 75% 0, #fff 96%, transparent 100%) 0 0 /
+      calc(200% / var(--n)) 100%;
+  filter: drop-shadow(0 3px 0 var(--ink));
+}
+/* 屋台の中は「左: ショップ情報 / 右: 画像」 */
+.n26 .stall-b {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  gap: 24px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-top: 0;
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 30px 18px 16px;
+}
+.n26 .stall .info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.n26 .stall .media {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+}
+.n26 .stall .sign {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.n26 .stall h3 {
+  font: var(--t-h3);
+  letter-spacing: 0;
+  margin: 0;
+}
+.n26 .fuda {
+  flex: none;
+  background: var(--ink);
+  color: #fff;
+  font: var(--t-micro);
+  letter-spacing: var(--t-micro-ls);
+  padding: 5px 9px;
+}
+.n26 .stall .by {
+  font: var(--t-cap);
+  letter-spacing: var(--t-cap-ls);
+  color: var(--mute);
+  margin-left: 10px;
+}
+.n26 .goods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.n26 .goods li {
+  font: var(--t-micro);
+  letter-spacing: var(--t-micro-ls);
+  border: 2px solid var(--ink);
+  border-left: 8px solid var(--st);
+  padding: 5px 8px;
+  background: #fff;
+}
+/* ひとことは吹き出し */
+.n26 .say {
+  position: relative;
+  margin: 4px 0 0;
+  background: var(--bg);
+  padding: 10px 12px;
+  font: var(--t-cap);
+  letter-spacing: var(--t-cap-ls);
+}
+.n26 .say p {
+  margin: 0;
+}
+.n26 .say p + p {
+  margin-top: 6px;
+}
+.n26 .say a {
+  color: var(--pu);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.n26 .say a:hover {
+  color: var(--or);
+}
+.n26 .say::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: -8px;
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--bg);
+}
+/* 写真は比率のまま切らずに出す。高さに上限を付けて縦長の画像でも屋台が伸びすぎないようにする */
+.n26 .ph {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.n26 .ph.n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.n26 .ph a {
+  display: block;
+  max-width: 100%;
+  border: 2px solid var(--ink);
+  background: #fff;
+  cursor: zoom-in;
+}
+.n26 .ph img {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  width: auto;
+  height: auto;
+}
+/* 2 枚以上は高さを揃えて並べる。画像の枠を広げるため右の列を 50% にする */
+.n26 .stall-b:has(.ph.n2, .ph.n3) {
+  grid-template-columns: minmax(0, 1fr) 50%;
+}
+.n26 .ph.n2,
+.n26 .ph.n3 {
+  width: 100%;
+  justify-items: stretch;
+}
+.n26 .ph.n2 img,
+.n26 .ph.n3 a:not(:first-child) img {
+  width: 100%;
+  max-height: none;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+/* 3 枚は「左 1 枚 / 右に正方形 2 枚を縦に」。左の列幅は左の画像の比率から決める（--lead） */
+.n26 .ph.n3 {
+  grid-template-columns: var(--lead, 1.41fr) 1fr;
+}
+.n26 .ph.n3 a:first-child {
+  grid-row: span 2;
+  position: relative;
+  overflow: hidden;
+}
+/* 左の画像は行の高さを押し広げないよう浮かせ、右 2 枚の高さに合わせる */
+.n26 .ph.n3 a:first-child img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+/* 写真が届くまでの仮の枠 */
+.n26 .ph-tbd {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--ink);
+  background: repeating-linear-gradient(
+    -45deg,
+    #fff 0 12px,
+    var(--bg) 12px 24px
+  );
+  font: var(--t-micro);
+  letter-spacing: var(--t-micro-ls);
+  color: var(--mute);
+}
+/* 脚注は情報欄の下端に揃える */
+.n26 .stall .ft {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 2px solid var(--bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.n26 .pay {
+  display: flex;
+  gap: 4px;
+}
+.n26 .pay i {
+  font: var(--t-micro);
+  font-style: normal;
+  letter-spacing: var(--t-micro-ls);
+  padding: 3px 7px;
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+}
+.n26 .pay .lightning {
+  background: var(--ye);
+}
+.n26 .pay .lightning::before {
+  content: '⚡';
+  margin-right: 2px;
+}
+.n26 .stall .lk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.n26 .stall .lk a {
+  font: var(--t-micro);
+  letter-spacing: var(--t-micro-ls);
+  color: var(--pu);
+  text-decoration: none;
+  border-bottom: 2px solid currentColor;
+}
+.n26 .stall .lk a:hover {
+  color: var(--or);
+}
+/* 狭い画面は情報の下に画像。日よけ・余白を詰めて 1 軒あたりの高さを抑える */
+@media (max-width: 640px) {
+  .n26 .stalls {
+    gap: 18px;
+  }
+  .n26 .awn {
+    --n: 12;
+    height: 20px;
+  }
+  .n26 .awn::after {
+    height: 9px;
+  }
+  .n26 .stall-b {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 20px 14px 12px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .n26 .stall .info {
+    gap: 8px;
+  }
+  .n26 .stall h3 {
+    font: var(--t-name);
+  }
+  .n26 .goods li {
+    padding: 3px 7px;
+    border-left-width: 6px;
+  }
+  .n26 .say {
+    margin-top: 2px;
+    padding: 7px 10px;
+  }
+  .n26 .ph img {
+    max-height: 60vh;
+  }
+  /* 2 枚以上は情報の下に全幅で置き、並べ方は PC と同じ（縦に積むと長くなりすぎる） */
+  .n26 .stall-b:has(.ph.n2, .ph.n3) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 仮の枠は縦積みでは場所を取るだけなので出さない */
+  .n26 .media:has(.ph-tbd) {
+    display: none;
+  }
+  .n26 .stall .ft {
+    padding-top: 8px;
+  }
+  /* タイムテーブル: 時刻の列と間隔を詰める */
+  /*
+   * タイムテーブル: 左の時刻の列と縦線をやめ、時刻ごとに境目の線（tt-sep）を
+   * カードの上に差し込む。続いている長い枠は線をまたいで伸びる
+   */
+  .n26 .tt-line {
+    --gap: 6px;
+    --nw: 40px;
+    grid-template-columns: var(--lanes-sp);
+    row-gap: 4px;
+  }
+  .n26 .tt-line::before,
+  .n26 .tt-when,
+  .n26 .tt-line > .tt-dot {
+    display: none;
+  }
+  .n26 .tt-card {
+    grid-row: var(--r-sp);
+    grid-column: var(--c-sp) / span var(--span);
+  }
+  .n26 .tt-sep {
+    grid-row: var(--r-sp);
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+    font: var(--t-num);
+    font-size: 15px;
+    letter-spacing: 0;
+    line-height: 20px;
+  }
+  .n26 .tt-sep::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--ink);
+  }
+  .n26 .tt-sep.past {
+    opacity: 0.45;
+  }
+  .n26 .tt-now {
+    grid-row: var(--r-sp);
+    display: flex;
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .n26 .tt-now time {
+    flex: 1;
+  }
+  /* 長い枠だけの細い列は縦書きの帯にする（担当・開催中は省き、題と場所だけ） */
+  .n26 .tt-card.narrow {
+    /* 帯の上端を境目の線（padding 10px + 行の高さ 20px の中央）に揃える */
+    margin-top: 20px;
+    writing-mode: vertical-rl;
+    padding: 8px 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .n26 .tt-card.narrow .tt-by,
+  .n26 .tt-card.narrow .tt-live,
+  .n26 .tt-card.narrow .tt-talk {
+    display: none;
+  }
+  .n26 .tt-card.narrow .tt-meta {
+    margin: 0;
+  }
+  .n26 .tt-card.narrow .tt-place {
+    border-left-width: 2px;
+    border-top: 4px solid var(--pc);
+    padding: 5px 2px;
+  }
+  .n26 .tt-start {
+    letter-spacing: 0;
+    font-size: 15px;
+  }
+  .n26 .tt-dot {
+    width: 14px;
+    height: 14px;
+  }
+  .n26 .tt-card {
+    padding: 6px 8px 8px;
+    border-left-width: 4px;
+  }
+  .n26 .tt-card .tt-title {
+    font: var(--t-name);
+    font-size: 14px;
+  }
+  .n26 .tt-talk {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  /* 3 列並ぶ行ではカードが狭いので、場所のチップは折り返さず小さく */
+  .n26 .tt-place {
+    white-space: nowrap;
+    padding: 2px 5px;
+    border-left-width: 4px;
+  }
+}
+.n26 .vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* Lightbox */
+.n26 .lb {
+  margin: auto;
+  max-width: min(92vw, 900px);
+  max-height: 92vh;
+  padding: 0;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  overflow: visible;
+}
+.n26 .lb::backdrop {
+  background: rgba(22, 22, 22, 0.82);
+}
+.n26 .lb img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92vh - 6px);
+  object-fit: contain;
+}
+.n26 .lb-img {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.n26 .lb-x,
+.n26 .lb-nav button {
+  font: var(--t-btn2);
+  letter-spacing: var(--t-btn-ls);
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.n26 .lb-x {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+}
+.n26 .lb-nav {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.n26 .lb-nav button {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+.n26 .lb-nav span {
+  font: var(--t-micro);
+  letter-spacing: var(--t-micro-ls);
+  background: var(--ink);
+  color: #fff;
+  padding: 5px 9px;
 }
 /* access */
 .n26 .acc {
@@ -1397,50 +2131,11 @@ html.js:not(.no-hydrate) .n26 .gantt.in .bar {
   font: var(--t-body);
   letter-spacing: var(--t-body-ls);
 }
-/* 回答の下のリンク。開催概要のリンク（.ov dd small a）と同じ見た目 */
+/* 回答の下のリンク。リンクの見た目は .picks a などとまとめて指定している */
 .n26 .faq-link {
   margin-top: 8px;
   font: var(--t-cap);
   letter-spacing: var(--t-cap-ls);
-}
-.n26 .faq-link a {
-  color: var(--pu);
-}
-/* スポンサーの相談先。npub は 63 文字あるので折り返す */
-.n26 .contacts {
-  list-style: none;
-  padding: 0;
-  margin-top: 10px;
-  display: grid;
-  gap: 10px;
-}
-.n26 .contacts li {
-  display: grid;
-  gap: 4px;
-}
-.n26 .contacts a {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  color: var(--ink);
-  text-decoration: none;
-}
-.n26 .contacts a:hover code {
-  text-decoration: underline;
-}
-.n26 .contacts span {
-  flex: none;
-  width: 56px;
-  font: var(--t-eyebrow);
-  letter-spacing: var(--t-eyebrow-ls);
-}
-/* 本文中の npub（.step code）と同じ書体・大きさ */
-.n26 .contacts code {
-  min-width: 0;
-  font: var(--t-eyebrow);
-  letter-spacing: var(--t-num-ls);
-  word-break: break-all;
-  color: var(--pu);
 }
 /* archive */
 .n26 .ar {
@@ -1504,12 +2199,9 @@ html.js:not(.no-hydrate) .n26 .gantt.in .bar {
   .n26 .about-g {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   }
-  /* 表と高さがそろっても空かないよう、企画は下に寄せる */
-  .n26 .picks {
-    margin-top: auto;
-  }
-  .n26 .about-g > .panel .note {
-    margin-bottom: 22px;
+  /* 左は中身の高さにする。右の表に合わせて伸ばすと「決まっている企画」が下に離れる */
+  .n26 .about-g > .panel {
+    align-self: start;
   }
   .n26 .how-w {
     grid-template-columns: 1fr 1.1fr;
@@ -1631,10 +2323,6 @@ html.js:not(.no-hydrate) .n26 .gantt.in .bar {
   html.js:not(.no-hydrate) .n26 .stage.walk .bird,
   html.js .n26.menu-open .gnav li {
     animation: none;
-  }
-  html.js:not(.no-hydrate) .n26 .bar {
-    transform: none;
-    transition: none;
   }
   .n26 .it,
   .n26 .it i,

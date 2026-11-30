@@ -4,7 +4,6 @@ import { EVENT_2026 } from '~/data/2026'
 import { useLocalized } from '~/hooks/useLocalized'
 
 import { SectionHead } from './SectionHead'
-import { Veil } from './Veil'
 
 export const Access = () => {
   const { t, i18n } = useTranslation()
@@ -59,17 +58,23 @@ export const Access = () => {
         <p className="h3s" id="floor">
           {t('access.floorTitle')}
         </p>
-        <Veil title={t('access.floorVeil')} sub={t('access.floorVeilSub')}>
+        {/* タップで原寸を開く */}
+        <a
+          className="floor"
+          href="/2026/floor-map.webp"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <img
             className="floor-img"
-            src="/2025/map.webp"
-            alt=""
-            width="2400"
-            height="1968"
+            src="/2026/floor-map.webp"
+            alt={t('access.floorAlt')}
+            width="3040"
+            height="2492"
             loading="lazy"
             decoding="async"
           />
-        </Veil>
+        </a>
       </div>
     </section>
   )

@@ -21,6 +21,7 @@
     "about": "About",
     "timetable": "Timetable",
     "speakers": "Speakers",
+    "market": "Market",
     "sponsors": "Sponsors",
     "access": "Access",
     "faq": "FAQ",
@@ -106,18 +107,50 @@
   "timetable": {
     "label": "TIME TABLE",
     "title": "タイムテーブル",
-    "track": "TRACK {{id}}",
-    "tbd": "TBD",
-    "note": "※ 時刻・内容・トラックは決まり次第掲載します。表は横にスクロールできます。",
-    "veilSub": "タイムテーブルは決まり次第掲載します",
-    "veilSubHours": "{{start}}–{{end}}。内容は決まり次第掲載します"
+    "place": {
+      "all": "Main",
+      "main": "Main",
+      "lounge1": "Lounge 1",
+      "lounge3": "Lounge 3"
+    },
+    "kind": {
+      "main": "メインセッション {{n}}",
+      "lt": "LT {{n}}"
+    },
+    "dayTitle": "{{date}}（{{wd}}）日本時間",
+    "now": "NOW",
+    "nowAt": "いま {{time}}（日本時間）",
+    "live": "開催中",
+    "daysLeft": "開催まで あと {{count}} 日",
+    "startsIn": "開始まで あと {{time}}",
+    "ended": "終了しました",
+    "note": "※ 内容は変わることがあります。最新は <a>events lab</a> をご覧ください。"
   },
   "speakers": {
     "label": "SPEAKERS",
     "title": "登壇者",
     "tbd": "TBD",
     "soon": "決まり次第発表",
-    "note": "決まり次第お知らせします"
+    "note": "決まり次第お知らせします",
+    "lt": "LT（5 分）"
+  },
+  "market": {
+    "label": "FLEA MARKET",
+    "title": "フリーマーケット",
+    "lead": "当日は会場でフリーマーケットを開きます。出店者がつくったグッズや本、コーヒーが並びます。",
+    "payAll": "全店 Lightning・現金で買えます",
+    "planned": "出店予定",
+    "lightning": "Lightning",
+    "cash": "現金",
+    "say": "ひとこと",
+    "close": "閉じる",
+    "count": "出店 {{count}} 店",
+    "countPlanned": "（ほか予定 {{count}} 店）",
+    "nostrProfile": "Nostr プロフィール",
+    "lightbox": "写真を拡大",
+    "prev": "前の写真",
+    "next": "次の写真",
+    "photoSoon": "写真は準備中"
   },
   "sponsors": {
     "label": "SPONSORS",
@@ -135,8 +168,7 @@
     "map": "地図を開く →",
     "mapGoogle": "Google マップで開く →",
     "floorTitle": "FLOOR MAP",
-    "floorVeil": "未定",
-    "floorVeilSub": "画像は 2025 年のもの",
+    "floorAlt": "GOX Tokyo のフロアマップ。6F にメイン・Lounge 1・Lounge 2・受付・キッチン、7F に VIP ルーム・トイレ・喫煙所",
     "embedTitle": "{{venue}} の地図"
   },
   "faq": {
@@ -162,10 +194,6 @@
         "aDecidedTime": "{{date}}、新宿・歌舞伎町の {{venue}} で開催します。時刻は決まり次第お知らせします。",
         "aDecided": "{{date}} {{time}}、新宿・歌舞伎町の {{venue}} で開催します。"
       },
-      "4": {
-        "q": "スポンサーになりたい",
-        "a": "ありがとうございます。kojira か Shino3 まで、Nostr のメンションか X の DM で気軽にご連絡ください。"
-      },
       "entry": {
         "q": "事前エントリーは必要ですか？",
         "a": "はい。受付の開始は決まり次第お知らせします。",
@@ -177,7 +205,7 @@
     "label": "ARCHIVE",
     "title": "過去の Nostrasia",
     "years": {
-      "2023": "初回 / nostr.world",
+      "2023": "nostr.world/nostrasia",
       "2024": "nostrasia.com/2024",
       "2025": "nostrasia.com/2025"
     }
