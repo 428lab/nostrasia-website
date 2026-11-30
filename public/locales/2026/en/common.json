@@ -208,6 +208,12 @@
       "2025": "nostrasia.com/2025"
     }
   },
+  "gallery": {
+    "label": "GALLERY",
+    "title": "Gallery",
+    "empty": "Photos are coming soon.",
+    "back": "Back to Nostrasia 2026 →"
+  },
   "footer": {
     "privacy": "Privacy Policy",
     "copyright": "© Nostrasia 2026"
